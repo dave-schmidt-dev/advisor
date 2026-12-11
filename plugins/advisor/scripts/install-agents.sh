@@ -15,9 +15,9 @@ Known exact Advisor 1.1.0 and prior 1.3.0 role files are renamed to generation-s
 retirement paths before the current roles are installed. The exact 1.4.5 and 1.4.6 Sol
 roles are retired to their own generation-specific recovery paths before the GPT-6.1
 Sol role is installed. The exact 1.4.9 Terra role is retired the same way before the
-GPT-6.1 Terra role is installed. The exact 1.4.10 Sol and Astra roles are retired to
-their own generation-specific recovery paths before the GPT-6.2 Sol and Astra roles
-are installed.
+GPT-6.1 Terra role is installed. The exact 1.4.10 Sol and Astra roles and the
+1.4.11 Astra role each have a separate recovery path. The installer preserves
+those roles before installing GPT-6.2 Sol and GPT-6.3 Astra.
 The script never edits Codex configuration.
 EOF
 }
@@ -77,6 +77,7 @@ sol_v146_retired=$sol_current.retired-v1.4.6
 terra_v149_retired=$terra_current.retired-v1.4.9
 sol_v1410_retired=$sol_current.retired-v1.4.10
 astra_v1410_retired=$astra_current.retired-v1.4.10
+astra_v1411_retired=$astra_current.retired-v1.4.11
 neutral_advisor=$target_dir/advisor.toml
 legacy_advisor=$target_dir/sol-advisor.toml
 luna=$target_dir/sol-advisor-luna-implementer.toml
@@ -117,6 +118,7 @@ terra_advisor_v149=4b46bd1f354e17d0ed2eaa746fb3f838e2d5bee04ed44524b9557de1820b0
 # Advisor 1.4.10's exact Sol and Astra roles, committed before this migration.
 sol_advisor_v1410=b3d58c2bd9164f0117338e9d620c3c668abf7eba12949bb840704b65d86c9a1f
 astra_advisor_v1410=355b6e0286a15900f64e8bf6a5e743b26eb4a9fdf7e282ef70c7adb61352f754
+astra_advisor_v1411=98e74f132591f8d8605e9f3c58560b86446ecfaab160bb5590cd283659ff04eb
 
 classify_current() {
   template=$1 current=$2 retired_v110=$3 digest_v110=$4 retired_v130=$5 digest_v130=$6 retired_v130_zero=$7 digest_v130_zero=$8
@@ -222,23 +224,31 @@ classify_history() {
 }
 
 classify_astra_current() {
-  if path_exists "$astra_v1410_retired"; then
-    if [ -L "$astra_v1410_retired" ] || [ ! -f "$astra_v1410_retired" ]; then printf '%s\n' unsafe-retired; return
-    elif [ "$(digest "$astra_v1410_retired")" != "$astra_advisor_v1410" ]; then printf '%s\n' conflict-retired; return
+  for retired in "$astra_v1410_retired" "$astra_v1411_retired"; do
+    if path_exists "$retired"; then
+      if [ -L "$retired" ] || [ ! -f "$retired" ]; then printf '%s\n' unsafe-retired; return; fi
+      value=$(digest "$retired")
+      case "$retired:$value" in
+        "$astra_v1410_retired:$astra_advisor_v1410"|"$astra_v1411_retired:$astra_advisor_v1411") ;;
+        *) printf '%s\n' conflict-retired; return ;;
+      esac
     fi
-  fi
+  done
   if path_exists "$astra_current"; then
     if [ -L "$astra_current" ] || [ ! -f "$astra_current" ]; then printf '%s\n' unsafe; return
     elif cmp -s "$astra_template" "$astra_current"; then printf '%s\n' current; return
     fi
     value=$(digest "$astra_current")
-    if [ "$value" = "$astra_advisor_v1410" ]; then
+    if [ "$value" = "$astra_advisor_v1411" ]; then
+      if path_exists "$astra_v1411_retired"; then printf '%s\n' dual; else printf '%s\n' active-known-v1411; fi
+      return
+    elif [ "$value" = "$astra_advisor_v1410" ]; then
       if path_exists "$astra_v1410_retired"; then printf '%s\n' dual; else printf '%s\n' active-known-v1410; fi
       return
-    else
-      printf '%s\n' conflict; return
     fi
+    printf '%s\n' conflict; return
   fi
+  if path_exists "$astra_v1411_retired"; then printf '%s\n' retired-known-v1411; return; fi
   if path_exists "$astra_v1410_retired"; then printf '%s\n' retired-known-v1410; return; fi
   printf '%s\n' missing
 }
@@ -257,7 +267,7 @@ if path_exists "$target_dir" && { [ -L "$target_dir" ] || [ ! -d "$target_dir" ]
 fi
 case "$terra_current_state" in current|missing|active-known-v110|active-known-v130|active-known-v130-zero|active-known-v149|retired-known|retired-known-v149) ;; *) fail "Terra advisor destination is $terra_current_state: $terra_current" ;; esac
 case "$sol_current_state" in current|missing|active-known-v110|active-known-v130|active-known-v130-zero|active-known-v145|active-known-v146|active-known-v1410|retired-known|retired-known-v145|retired-known-v146|retired-known-v1410) ;; *) fail "Sol advisor destination is $sol_current_state: $sol_current" ;; esac
-case "$astra_state" in current|missing|active-known-v1410|retired-known-v1410) ;; *) fail "Astra advisor destination is $astra_state: $astra_current" ;; esac
+case "$astra_state" in current|missing|active-known-v1410|retired-known-v1410|active-known-v1411|retired-known-v1411) ;; *) fail "Astra advisor destination is $astra_state: $astra_current" ;; esac
 for record in "Luna:$luna_state" "Terra:$terra_state" "reviewer:$reviewer_state" "legacy advisor:$legacy_advisor_state" "neutral advisor:$neutral_advisor_state"; do
   label=${record%%:*}; state=${record#*:}
   case "$state" in absent|retired-known) ;;
@@ -319,6 +329,7 @@ retire_upgrade Sol "$sol_current" "$sol_v146_retired" "$sol_current_state" activ
 retire_upgrade Terra "$terra_current" "$terra_v149_retired" "$terra_current_state" active-known-v149 "$terra_advisor_v149"
 retire_upgrade Sol "$sol_current" "$sol_v1410_retired" "$sol_current_state" active-known-v1410 "$sol_advisor_v1410"
 retire_upgrade Astra "$astra_current" "$astra_v1410_retired" "$astra_state" active-known-v1410 "$astra_advisor_v1410"
+retire_upgrade Astra "$astra_current" "$astra_v1411_retired" "$astra_state" active-known-v1411 "$astra_advisor_v1411"
 
 install_one() {
   label=$1 template=$2 current=$3 state=$4
@@ -343,7 +354,7 @@ install_opt_in() {
   label=$1 template=$2 current=$3 state=$4
   case "$state" in
     current) printf '%s\n' "ALREADY CURRENT: $current"; return 0 ;;
-    missing|active-known-v1410|retired-known-v1410) ;;
+    missing|active-known-v1410|retired-known-v1410|active-known-v1411|retired-known-v1411) ;;
     *) fail "$label advisor destination changed during install" ;;
   esac
   staged=$(mktemp "$target_dir/.advisor.XXXXXX") || fail "could not stage $label advisor role"

@@ -109,9 +109,9 @@ class AdvisorTransportTests(AdvisorTransportTestCase):
         standard = self.run_transport("--tier", "standard")
         specialist = self.run_transport("--tier", "specialist")
         self.assertEqual((standard.returncode, specialist.returncode), (0, 0))
-        self.qualify("gpt-6.2-astra")
+        self.qualify("gpt-6.3-astra")
         settings = config.load_settings(self.paths)
-        settings["selections"]["standard"] = {"model": "gpt-6.2-astra", "effort": "high"}
+        settings["selections"]["standard"] = {"model": "gpt-6.3-astra", "effort": "high"}
         config.save_settings(
             settings, expected_revision=settings["revision"], paths=self.paths
         )
@@ -164,7 +164,7 @@ class AdvisorTransportTests(AdvisorTransportTestCase):
 
     def test_live_astra_and_independent_effort_launch_without_catalog_or_state(self) -> None:
         with self.live_config(
-            {"model": "gpt-6.2-astra", "effort": "max"},
+            {"model": "gpt-6.3-astra", "effort": "max"},
             {"model": "gpt-6.2-sol", "effort": "low"},
         ):
             standard = self.run_transport("--tier", "standard")
@@ -172,7 +172,7 @@ class AdvisorTransportTests(AdvisorTransportTestCase):
         self.assertEqual((standard.returncode, specialist.returncode), (0, 0))
         self.assertEqual(
             [(row["model"], row["effort"]) for row in self.rows()],
-            [("gpt-6.2-astra", "max"), ("gpt-6.2-sol", "low")],
+            [("gpt-6.3-astra", "max"), ("gpt-6.2-sol", "low")],
         )
         self.assertFalse(self.paths.root.exists(), "live config must not create state")
         selection = json.loads(standard.stdout)["selection"]

@@ -29,7 +29,7 @@
     },
     {
       "id": "astra",
-      "model": "gpt-6.2-astra",
+      "model": "gpt-6.3-astra",
       "display_name": "Astra",
       "tiers": [],
       "compatibility_baseline": null

@@ -74,7 +74,9 @@ retires the prior model-pinned roles to `advisor-terra.toml.retired-v1.1.0` and
 `advisor-sol.toml.retired-v1.1.0`, then installs the risk-described 1.3.0 roles at
 their original active paths. Later exact 1.3.0 generations retire separately to
 `.retired-v1.3.0` and `.retired-v1.3.0-zero-tool`, preserving both predecessor
-files without collision. Exact retired-only interrupted states resume safely;
+files without collision. The installer saves the exact 1.4.11 Astra role as
+`advisor-astra.toml.retired-v1.4.11` before installing GPT-6.3 Astra.
+Exact retired-only interrupted states resume safely;
 modified, dual, or colliding states refuse all mutation.
 
 ## Root and advisor records
@@ -121,7 +123,7 @@ parent model is irrelevant.
 Legacy cached callers may still use `--role advisor-terra` or `--role advisor-sol`;
 those routes remain fixed to Terra/high and GPT-6.2 Sol/high, do not follow `advisor.toml`,
 and cannot be mixed with a tier or preset.
-An explicit caller may use `--role advisor-astra` for the fixed Astra/high opt-in;
+An explicit caller may use `--role advisor-astra` for the fixed GPT-6.3 Astra/high opt-in;
 that route is not a tier default or fallback and cannot be mixed with a tier or preset.
 
 Never call `codex exec` directly or pass a model/effort override. Invoke the fixed

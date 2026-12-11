@@ -28,7 +28,7 @@ retry reuses the frozen record and never migrates, falls back, or automatically 
 a newer model. Plugin updates or reinstall may replace edits. Legacy `--role
 advisor-terra` and `--role advisor-sol` remain fixed Terra/high and GPT-6.2 Sol/high routes
 and do not follow the live file. The explicit `--role advisor-astra` alias is a separate
-opt-in fixed `gpt-6.2-astra` / high route; it is never selected by either tier, trigger
+opt-in fixed `gpt-6.3-astra` / high route; it is never selected by either tier, trigger
 selection, or fallback. Its content-free journal tier is `opt-in`, and audit role
 aggregates include `advisor-astra`, while `consultations.selected_roles` remains
 exactly `{standard, specialist}`. Explicit model
@@ -44,7 +44,7 @@ app-server lacks either isolation flag, discovery returns unavailable without la
 or changing saved state; discovery never blocks the built-in defaults. The observed
 `0.153.2` has this safe-unavailable condition, so local model discovery and real
 inference are not claimed passed. `models add MODEL` is the offline manual-selector
-path. The shipped catalog, including optional `gpt-6.2-astra`, is documentation rather
+path. The shipped catalog, including optional `gpt-6.3-astra`, is documentation rather
 than entitlement; advanced presets require an explicit successful exact
 model/effort/transport compatibility record but cannot override normal tiers.
 `models test MODEL --effort EFFORT

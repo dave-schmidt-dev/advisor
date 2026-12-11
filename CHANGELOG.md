@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Changed
+- Use GPT-6.3 Astra at high effort for explicit Astra requests. Automatic Standard and Specialist routing stays unchanged.
 - Site pages follow the updated shared shell: opaque (non-frosted) sticky header, 1080px frame, sans body copy with mono labels and code, and the 680px breakpoint. The shell test now asserts an opaque header with no backdrop filter.
 - Site pages adopt the full shared Zero Delta shell: tokens, one bordered frame, the shared footer (copyright line plus Home, Advisor, Privacy, Terms and Contact), headings, section labels, cards, buttons, focus rings, the compact breakpoint (now 680px) and reduced motion now come from `/assets/site-shell.css`, linked before `assets/style.css`. Header, content and footer share one inset at every width. Document eyebrows use the shared section label; Resources links use the shared button.
 - Site Playwright coverage splits shared-shell checks into `web-tests/tests/shell.spec.js` and adds shared-footer and single-inset checks.

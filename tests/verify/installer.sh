@@ -329,7 +329,7 @@ pass "exact Advisor 1.4.10 Sol upgrade, retirement recovery, idempotency, and ed
 # Reconstruct its bytes from the migrated role and compare with the original
 # committed 1.4.10 digest so the fixture cannot define its own expected identity.
 v1410_astra=$tmp/advisor-v1410-astra; mkdir "$v1410_astra"
-sed 's/^model = "gpt-6\.2-astra"$/model = "gpt-6-astra"/' "$astra_role" >"$v1410_astra/advisor-astra.toml"
+sed 's/^model = "gpt-6\.3-astra"$/model = "gpt-6-astra"/' "$astra_role" >"$v1410_astra/advisor-astra.toml"
 v1410_astra_digest=355b6e0286a15900f64e8bf6a5e743b26eb4a9fdf7e282ef70c7adb61352f754
 actual=$(shasum -a 256 "$v1410_astra/advisor-astra.toml" | awk '{print $1}')
 [ "$actual" = "$v1410_astra_digest" ] || fail "Advisor 1.4.10 Astra fixture digest mismatch: $actual"
@@ -364,6 +364,23 @@ for kind in v1410-astra-edited v1410-astra-collision; do
   after=$(snapshot "$target"); [ "$before" = "$after" ] || fail "$kind refusal mutated target"
 done
 pass "exact Advisor 1.4.10 Astra upgrade, retirement recovery, idempotency, and edited/collision refusal"
+
+# A sequential upgrade must keep both Astra recovery copies intact.
+chain=$tmp/astra-chain; mkdir "$chain"
+active_astra=$chain/advisor-astra.toml
+cp "$v1410_astra/advisor-astra.toml.retired-v1.4.10" "$active_astra.retired-v1.4.10"
+sed 's/^model = "gpt-6\.3-astra"$/model = "gpt-6.2-astra"/' "$astra_role" >"$active_astra"
+before=$(snapshot "$chain")
+if sh "$installer" --target-dir "$chain" --check >/dev/null 2>&1; then fail "check accepted 1.4.11 Astra"; fi
+[ "$before" = "$(snapshot "$chain")" ] || fail "check changed Astra history"
+sh "$installer" --target-dir "$chain" >/dev/null
+cmp -s "$astra_role" "$active_astra" || fail "1.4.11 Astra upgrade failed"
+cmp -s "$v1410_astra/advisor-astra.toml.retired-v1.4.10" "$active_astra.retired-v1.4.10" || fail "lost older Astra backup"
+[ "$(shasum -a 256 "$active_astra.retired-v1.4.11" | awk '{print $1}')" = 98e74f132591f8d8605e9f3c58560b86446ecfaab160bb5590cd283659ff04eb ] || fail "wrong 1.4.11 Astra backup"
+before=$(snapshot "$chain")
+sh "$installer" --target-dir "$chain" >/dev/null
+[ "$before" = "$(snapshot "$chain")" ] || fail "repeat Astra upgrade changed files"
+pass "sequential Astra upgrades preserve both prior roles"
 
 # Exercise all three v0.6.0 historical role types using their original exact bytes.
 historical=$tmp/historical; mkdir "$historical"

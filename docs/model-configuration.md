@@ -12,7 +12,7 @@ are frozen with a SHA-256 content revision for retries. No local state, discover
 catalog registration, canary, or file copy is needed. Allowed efforts are `none`,
 `minimal`, `low`, `medium`, `high`, `xhigh`, `max`, and `ultra`. Future syntactically
 valid model selectors are allowed subject to account/runtime support. Setting
-`specialist.model = "gpt-6.2-astra"` opts into its higher usage. Plugin updates or a
+`specialist.model = "gpt-6.3-astra"` opts into its higher usage. Plugin updates or a
 reinstall can replace the edited file.
 
 This grants only permission to attempt the real consultation: the child must still

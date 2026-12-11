@@ -145,7 +145,7 @@ test('claim surface matches the validated listing', async ({ page }) => {
   expect(body).toContain('optional models');
   expect(body).toContain('[standard]');
   expect(body).toContain('[specialist]');
-  expect(body).toContain('gpt-6.2-astra');
+  expect(body).toContain('gpt-6.3-astra');
   expect(body).toContain('gpt-6.1-terra');
   expect(body).toContain('gpt-6.2-sol');
   expect(body).toContain('next consultation');

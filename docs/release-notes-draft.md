@@ -1,5 +1,21 @@
 # Release record
 
+## Advisor 1.4.12 candidate record — 2026-12-11
+
+Version `1.4.12` updates the separate explicit-only `advisor-astra` role from
+`gpt-6.2-astra` / high to `gpt-6.3-astra` / high. Automatic Standard remains
+`gpt-6.1-terra` / high and Specialist remains `gpt-6.2-sol` / high; neither
+automatic route selects Astra. The installer preserves the byte-exact 1.4.11
+Astra role at `advisor-astra.toml.retired-v1.4.11` before installing the new
+role, and edited or conflicting files fail closed without mutation. Consultation
+transport and runtime validation are otherwise unchanged.
+
+Candidate content digest: `e4428f46a4b919119265b2615ce995ef7e0388e7ac3a3190625787a945eea768`.
+
+Package: `Codex-Advisor-1.4.12.zip` (38 files), SHA-256
+`8e6ebcb37ea7efdf45ef814e23255f81ca791f0156ec2351d49db23d02f3326e`.
+Marketplace submission and acceptance are separate from the GitHub release.
+
 ## Advisor 1.4.11 package record
 
 Version `1.4.11` moves the automatic Specialist default and the fixed
@@ -14,7 +30,7 @@ predicate now requires `gpt-6.2-sol` for `advisor-sol`. The catalog's
 `tested_codex_cli` provenance stays `codex-cli 0.153.2`. Consultation transport
 and runtime validation are otherwise unchanged.
 
-Candidate content digest: `1119fda154b7a0f8b2483a15ea974ecb2f430788f3e120a7d30881b487474219`.
+Historical 1.4.11 package digest: `1119fda154b7a0f8b2483a15ea974ecb2f430788f3e120a7d30881b487474219`.
 
 Package: `Codex-Advisor-1.4.11.zip` (38 files), SHA-256
 `077568fc1dc8b91c0d03f01c46797b3ae19dbef81e06157df1273f8468cd12de`. Deployment and GitHub publication are

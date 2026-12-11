@@ -382,6 +382,31 @@ sh "$installer" --target-dir "$chain" >/dev/null
 [ "$before" = "$(snapshot "$chain")" ] || fail "repeat Astra upgrade changed files"
 pass "sequential Astra upgrades preserve both prior roles"
 
+prior_astra=$active_astra.retired-v1.4.11
+for kind in fresh interrupted dual edited collision; do
+  target=$tmp/astra-1411-$kind; mkdir "$target"
+  role_path=$target/advisor-astra.toml
+  backup=$role_path.retired-v1.4.11
+  if [ "$kind" != interrupted ]; then cp "$prior_astra" "$role_path"; fi
+  case "$kind" in
+    interrupted|dual) cp "$prior_astra" "$backup" ;;
+    edited) printf '\n# owner edit\n' >>"$role_path" ;;
+    collision) printf 'unknown backup\n' >"$backup" ;;
+  esac
+  case "$kind" in
+    fresh|interrupted)
+      sh "$installer" --target-dir "$target" >/dev/null
+      cmp -s "$astra_role" "$role_path" || fail "1.4.11 Astra $kind upgrade failed"
+      cmp -s "$prior_astra" "$backup" || fail "1.4.11 Astra $kind backup changed"
+      sh "$installer" --target-dir "$target" --check >/dev/null ;;
+    *)
+      before=$(snapshot "$target")
+      if sh "$installer" --target-dir "$target" >/dev/null 2>&1; then fail "accepted 1.4.11 Astra $kind"; fi
+      [ "$before" = "$(snapshot "$target")" ] || fail "1.4.11 Astra $kind refusal changed files" ;;
+  esac
+done
+pass "1.4.11 Astra upgrade, recovery and refusal without older backups"
+
 # Exercise all three v0.6.0 historical role types using their original exact bytes.
 historical=$tmp/historical; mkdir "$historical"
 sed -n '1,21p' "$repo_dir/plugins/advisor/scripts/verify.sh" >/dev/null

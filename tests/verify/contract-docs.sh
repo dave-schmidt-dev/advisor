@@ -11,7 +11,7 @@ jq -e '
 [ ! -L "$response_schema" ] || fail "response schema must not be a symlink"
 pass "strict seven-field response schema"
 
-python3 - "$manifest" "$marketplace" "$terra_role" "$sol_role" "$astra_role" "$fixtures" "$ui" "$models" "$live_config" <<'PY'
+python3 - "$manifest" "$marketplace" "$terra_role" "$sol_role" "$astra_role" "$fixtures" "$ui" "$models" "$live_config" "$repo_dir/docs/public-listing.md" <<'PY'
 import json, re, sys, tomllib
 from pathlib import Path
 manifest=json.loads(Path(sys.argv[1]).read_text())
@@ -23,8 +23,9 @@ cases=json.loads(Path(sys.argv[6]).read_text())
 ui=Path(sys.argv[7]).read_text()
 models=json.loads(Path(sys.argv[8]).read_text())
 live=tomllib.loads(Path(sys.argv[9]).read_text())
+listing=Path(sys.argv[10]).read_text(encoding="utf-8")
 version=manifest.get("version","")
-if manifest.get("name")!="advisor" or version!="1.4.11": raise SystemExit("manifest identity/version")
+if manifest.get("name")!="advisor" or version!="1.4.12": raise SystemExit("manifest identity/version")
 if "homepage" in manifest or "repository" in manifest: raise SystemExit("unowned upstream metadata remains")
 author_name=manifest.get("author",{}).get("name","")
 if author_name!="David Schmidt / Zero Delta LLC": raise SystemExit("plugin developer identity")
@@ -35,6 +36,10 @@ if interface.get("category")!="Developer Tools": raise SystemExit("manifest cate
 if interface.get("shortDescription")!="Architecture and code advice.": raise SystemExit("manifest short description")
 if "does not automatically receive consultation packets or responses" not in interface.get("longDescription",""): raise SystemExit("manifest automatic-relay disclosure")
 if "covered by the privacy policy" not in interface.get("longDescription",""): raise SystemExit("manifest support-receipt privacy disclosure")
+listing_long=re.search(r"^### Long Description\s*\n(.*?)(?=^## )",listing,re.MULTILINE|re.DOTALL)
+if not listing_long: raise SystemExit("public listing long description missing")
+if listing_long.group(1).strip()!=interface.get("longDescription",""): raise SystemExit("manifest/listing long description parity")
+if "GPT-6.3 Astra/high" not in interface.get("longDescription",""): raise SystemExit("manifest explicit Astra model disclosure")
 if models.get("transport_contract_version")!="1.4" or models.get("tested_codex_cli")!="codex-cli 0.153.2": raise SystemExit("model transport provenance")
 if models.get("defaults")!={"standard":{"model":"gpt-6.1-terra","effort":"high"},"specialist":{"model":"gpt-6.2-sol","effort":"high"}}: raise SystemExit("model defaults")
 if live != {"standard":{"model":"gpt-6.1-terra","effort":"high"},"specialist":{"model":"gpt-6.2-sol","effort":"high"}}: raise SystemExit("live config defaults")

@@ -17,6 +17,9 @@ pass "customer README, repository attribution, and lifecycle documentation parit
 for document in "$readme" "$model_doc" "$walkthrough" "$operations"; do
   grep -Fqi 'Codex home' "$document" || fail "configuration state location missing: $document"
 done
+for document in "$readme" "$model_doc" "$walkthrough" "$operations" "$skill" "$repo_dir/SPEC.md" "$repo_dir/site/index.html" "$repo_dir"/site/*/index.html; do
+  if grep -Eqi 'gpt-6\.2[- ]astra' "$document"; then fail "retired Astra model in current guidance: $document"; fi
+done
 for phrase in \
   'gpt-6.3-astra' 'catalog presence is documentation' 'not an entitlement' \
   'models test MODEL --effort EFFORT --authorize-usage --parent-thread THREAD_ID' \

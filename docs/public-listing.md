@@ -10,7 +10,7 @@ Codex Advisor is a skills-only plugin that provides disciplined, read-only secon
 | --- | --- |
 | **Plugin Name** | `advisor` |
 | **Display Name** | Codex Advisor |
-| **Version** | `1.4.11` |
+| **Version** | `1.4.12` |
 | **Category** | Developer Tools |
 | **Capabilities** | Interactive, Read |
 | **Author / Maintainer** | David Schmidt / Zero Delta LLC |
@@ -24,7 +24,7 @@ Codex Advisor is a skills-only plugin that provides disciplined, read-only secon
 | **Geographic Availability** | United States |
 | **Pricing Model** | Free / Open Source (MIT); requires user's own Codex model access |
 
-**Publication status:** Advisor 1.4.11 is published in the OpenAI Plugins Directory (owner confirmation 2026-11-18, independently confirmed by an unauthenticated read of the listing showing version 1.4.11 and the GPT-6.2 Sol description). Version 1.4.11 also identifies the current local source candidate.
+**Historical publication status (1.4.11):** Advisor 1.4.11 is published in the OpenAI Plugins Directory (owner confirmation 2026-11-18, independently confirmed by an unauthenticated read of the listing showing version 1.4.11 and the GPT-6.2 Sol description). At that time, version 1.4.11 also identified the current local source candidate.
 It moves the automatic Specialist default and the fixed `advisor-sol` alias from
 `gpt-6.1-sol` / high to `gpt-6.2-sol` / high, and the explicit-only
 `advisor-astra` role from `gpt-6-astra` / high to `gpt-6.2-astra` / high.
@@ -36,6 +36,12 @@ runtime validation are otherwise unchanged. The exact candidate archive, its
 hash, the docs deployment, and the marketplace upload are finalized by the
 release owner; the upload-readiness gate verifies exact bytes before handoff.
 Marketplace upload remains owner-controlled.
+
+**Advisor 1.4.12.** The explicit-only `advisor-astra` role now uses
+GPT-6.3 Astra/high. The installer preserves the exact prior 1.4.11 role at
+`advisor-astra.toml.retired-v1.4.11`. Automatic Standard remains
+`gpt-6.1-terra` / high and Specialist remains `gpt-6.2-sol` / high.
+Marketplace publication requires separate confirmation from the owner.
 
 **Historical website deployment status (1.4.7 snapshot):** The landing, support,
 privacy, and terms pages were deployed on 1 October 2026 for Advisor 1.4.7, and
@@ -70,7 +76,7 @@ Codex Advisor helps software developers review architecture, API interfaces, dat
 
 Advisor sends bounded technical context to OpenAI for inference through your authenticated account and allowance; Zero Delta runs no relay or telemetry backend and does not automatically receive consultation packets or responses. Redacted receipts you voluntarily share through support channels are covered by the privacy policy. The consultation child is launched in a read-only sandbox and instructed to use zero tools; after execution the launcher inspects the recorded runtime and rejects the result if it observes any tool call, which is a post-execution acceptance check, not preventive tool-free isolation. The local launcher writes temporary files and Codex session records. The root agent owns implementation and final decisions; Advisor does not implement, deploy, or perform final review.
 
-Requires Python 3.11+, a local Codex host, jq, a supported POSIX shell, and a persisted session. Standard uses Terra/high, Specialist uses GPT-6.2 Sol/high, and explicit-only Astra/high is available for the most complex uses.
+Requires Python 3.11+, a local Codex host, jq, a supported POSIX shell, and a persisted session. Standard uses Terra/high, Specialist uses GPT-6.2 Sol/high, and the explicit-only GPT-6.3 Astra/high role is available for the most complex uses and is never selected automatically.
 
 ## Surface and Host Compatibility
 
@@ -107,7 +113,7 @@ When any prerequisite is absent, the system safely records `route: unavailable` 
 Execution uses the user's authenticated Codex account. Normal tier consultations use the models and effort configured in the bundled `advisor.toml`:
 - Standard defaults to Terra with high reasoning effort.
 - Specialist defaults to GPT-6.2 Sol with high reasoning effort.
-- `advisor-astra` is a separate explicit-only Astra/high role; automatic selection never invokes it.
+- `advisor-astra` is a separate explicit-only GPT-6.3 Astra/high role; automatic selection never invokes it.
 - Astra uses more of the user's Codex allowance and remains subject to account and runtime availability.
 - Future model selectors are subject to account access and runtime support. Invalid TOML or an unsupported model reports an error; there is no silent fallback.
 
@@ -126,16 +132,16 @@ Execution uses the user's authenticated Codex account. Normal tier consultations
 2. **Mechanical Implementation:** "Rename variable `old_path` to `source_path` across all helper functions in `utils.py`." (Skips consultation; deterministic mechanical edit).
 3. **Diff Review / No Delegation:** "Review the committed git diff for typos and formatting errors, and do not delegate to an advisor." (Skips consultation; owned by review workflow and explicit no-delegation).
 
-## Candidate Notes (v1.4.11)
+## Candidate Notes (v1.4.12)
 
-- Specialist now defaults to GPT-6.2 Sol (`gpt-6.2-sol`) at high effort, and explicit-only `advisor-astra` uses GPT-6.2 Astra (`gpt-6.2-astra`) at high effort; the installer recoverably retires the exact 1.4.10 Sol and Astra roles.
+- Explicit-only `advisor-astra` now uses GPT-6.3 Astra (`gpt-6.3-astra`) at high effort; the installer recoverably retires the exact 1.4.11 Astra role. Automatic Standard remains GPT-6.1 Terra/high and Specialist remains GPT-6.2 Sol/high.
 - The plugin ships byte-exact copies of the root `LICENSE` and `NOTICE.md`; the candidate inventory gate rejects a missing or tampered plugin notice copy.
 - Automatic read-only advice uses configurable Standard and Specialist sections in the live bundled `advisor.toml` file.
 - GPT-6.1 Terra/high and GPT-6.2 Sol/high are the automatic defaults.
 - Standard covers ordinary bounded material architecture, interface, data-model, and generic-advisor decisions.
 - Specialist applies only after targeted evidence leaves an eligible cross-system, compatibility/concurrency, competing-diagnosis, security/trust, recovery, irreversible-migration, or data-loss decision unresolved.
 - Project importance, security adjacency, and an ordinary architecture question alone remain Standard.
-- The separate `advisor-astra` role is explicit-only, pinned to Astra/high, and never selected automatically.
+- The separate `advisor-astra` role is explicit-only, pinned to GPT-6.3 Astra/high, and never selected automatically.
 - Astra uses more of the user's Codex allowance and remains subject to account and runtime availability.
 - Editing the installed file applies to the next consultation, with independent effort settings. Invalid TOML and unsupported models report errors without silent fallback.
 - No setup conversation or separate compatibility test is required, and plugin updates may replace bundled configuration edits.
@@ -143,5 +149,5 @@ Execution uses the user's authenticated Codex account. Normal tier consultations
 - Consultations send bounded packets through the user's authenticated Codex/OpenAI account; Zero Delta operates no relay or hosted backend.
 - The optional content-free usage journal is off by default, stores operational metadata and aggregate counters only, prunes entries older than 30 days during later writes, and enforces a bounded count without a background deletion service.
 
-The 1.4.4 publication record above remains historical and is not replaced by this
-1.4.11 candidate.
+The 1.4.4 and 1.4.11 publication records above remain historical and are not
+replaced by this 1.4.12 candidate.
